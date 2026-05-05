@@ -1,4 +1,4 @@
-package casest;
+package casest.casest;
 
 public class ParkingSlot {
 	private int slotId;

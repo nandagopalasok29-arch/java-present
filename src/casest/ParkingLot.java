@@ -1,4 +1,4 @@
-package casest;
+package casest.casest;
 
 public class ParkingLot {
 	private int totalSlots;
@@ -35,6 +35,14 @@ public class ParkingLot {
                 break;
             }
         }
+    }
+
+    public int getTotalSlots() {
+        return totalSlots;
+    }
+
+    public int getAvailableSlots() {
+        return availableSlots;
     }
 
     public void displayParkingStatus() {

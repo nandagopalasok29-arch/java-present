@@ -1,4 +1,4 @@
-package casest;
+package casest.casest;
 
 public class Main {
 	public static void main(String[] args) {
