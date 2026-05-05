@@ -1,4 +1,4 @@
-package casest;
+package casest.casest;
 
 public class Vehicle {
 	private String vehicleNumber;

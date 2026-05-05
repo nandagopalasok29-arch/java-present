@@ -1,4 +1,4 @@
-package casest;
+package casest.casest;
 
 public class Token {
 	private int tokenId;
@@ -20,12 +20,20 @@ public class Token {
         System.out.println("Token generated with ID: " + tokenId);
     }
 
-    public void recordEntryTime() {
+    public void recordEntryTime(double entryTime) {
         this.entryTime = entryTime;
     }
 
-    public void recordExitTime() {
+    public void recordExitTime(double exitTime) {
         this.exitTime = exitTime;
+    }
+
+    public double getEntryTime() {
+        return entryTime;
+    }
+
+    public double getExitTime() {
+        return exitTime;
     }
 
     public double calculateParkingFee() {
