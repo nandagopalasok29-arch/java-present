@@ -4,6 +4,7 @@ public class ParkingLot {
 	private int totalSlots;
     private int availableSlots;
     private ParkingSlot[] parkingSlots;
+    private FileManager fileManager;
 
     public ParkingLot(int totalSlots) {
         this.totalSlots = totalSlots;
@@ -13,18 +14,40 @@ public class ParkingLot {
         for (int i = 0; i < totalSlots; i++) {
             parkingSlots[i] = new ParkingSlot(i + 1);
         }
+        
+        fileManager = new FileManager("parking_lot_state.csv");
+        fileManager.loadParkingLotState(parkingSlots);
+        updateAvailableSlotsCount();
+    }
+
+    private void updateAvailableSlotsCount() {
+        int count = 0;
+        for (ParkingSlot slot : parkingSlots) {
+            if (slot.checkAvailability()) {
+                count++;
+            }
+        }
+        this.availableSlots = count;
     }
 
     public ParkingSlot assignParkingSlot() {
+        return assignParkingSlot("", "", 0.0, 0);
+    }
+
+    public ParkingSlot assignParkingSlot(String vehicleNumber, String vehicleType, double entryTime, int tokenId) {
         for (ParkingSlot slot : parkingSlots) {
-        	slot.displaySlotDetails();
             if (slot.checkAvailability()) {
-                slot.assignSlot();
+                slot.assignSlot(vehicleNumber, vehicleType, entryTime, tokenId);
                 availableSlots--;
+                fileManager.saveParkingLotState(parkingSlots);
                 return slot;
             }
         }
         return null;
+    }
+
+    public ParkingSlot[] getParkingSlots() {
+        return parkingSlots;
     }
 
     public void releaseParkingSlot(int slotId) {
@@ -32,6 +55,7 @@ public class ParkingLot {
             if (slot.getSlotId() == slotId) {
                 slot.freeSlot();
                 availableSlots++;
+                fileManager.saveParkingLotState(parkingSlots);
                 break;
             }
         }

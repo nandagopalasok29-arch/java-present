@@ -30,6 +30,21 @@ public class MainController {
     public void initialize() {
         parkingLot = new ParkingLot(5);
         activeTokens = new HashMap<>();
+        
+        // Restore active tokens from loaded parking lot state
+        for (ParkingSlot slot : parkingLot.getParkingSlots()) {
+            if (!slot.checkAvailability()) {
+                Vehicle vehicle = new Vehicle();
+                vehicle.setVehicleDetails(slot.getVehicleNumber(), slot.getVehicleType());
+                Token token = new Token(slot.getTokenId(), vehicle, slot.getEntryTime(), 0.0);
+                token.assignSlot(slot);
+                activeTokens.put(slot.getSlotId(), token);
+                if (slot.getTokenId() >= nextTokenId) {
+                    nextTokenId = slot.getTokenId() + 1;
+                }
+            }
+        }
+        
         updateDashboard();
     }
 
@@ -38,27 +53,31 @@ public class MainController {
         try {
             String vNum = vehicleNumberField.getText();
             String vType = vehicleTypeField.getText();
-            double entryTime = Double.parseDouble(entryTimeField.getText());
+            String entryTimeStr = entryTimeField.getText();
 
-            if (vNum.isEmpty() || vType.isEmpty()) {
+            if (vNum.isEmpty() || vType.isEmpty() || entryTimeStr.isEmpty()) {
                 parkStatusLabel.setText("Please fill all fields.");
                 return;
             }
+            
+            double entryTime = Double.parseDouble(entryTimeStr);
 
-            ParkingSlot slot = parkingLot.assignParkingSlot();
+            int tokenId = nextTokenId++;
+            ParkingSlot slot = parkingLot.assignParkingSlot(vNum, vType, entryTime, tokenId);
             if (slot != null) {
                 Vehicle vehicle = new Vehicle();
                 vehicle.setVehicleDetails(vNum, vType);
                 
-                Token token = new Token(nextTokenId++, vehicle, entryTime, 0.0);
+                Token token = new Token(tokenId, vehicle, entryTime, 0.0);
                 token.assignSlot(slot);
                 activeTokens.put(slot.getSlotId(), token);
                 
-                parkStatusLabel.setText("Vehicle parked in Slot " + slot.getSlotId() + ". Token ID: " + (nextTokenId - 1));
+                parkStatusLabel.setText("Vehicle parked in Slot " + slot.getSlotId() + ". Token ID: " + tokenId);
                 clearParkFields();
                 updateDashboard();
             } else {
                 parkStatusLabel.setText("No available slots!");
+                nextTokenId--; // Revert ID if booking failed
             }
         } catch (NumberFormatException e) {
             parkStatusLabel.setText("Invalid entry time format.");
@@ -97,7 +116,10 @@ public class MainController {
         
         ObservableList<String> items = FXCollections.observableArrayList();
         for (int i = 1; i <= parkingLot.getTotalSlots(); i++) {
-            String status = activeTokens.containsKey(i) ? "Occupied (Token: " + (nextTokenId - 1) + ")" : "Available";
+            String status = "Available";
+            if (activeTokens.containsKey(i)) {
+                status = "Occupied (Token: " + activeTokens.get(i).getTokenId() + ")";
+            }
             items.add("Slot " + i + ": " + status);
         }
         slotListView.setItems(items);
