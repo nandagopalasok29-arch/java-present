@@ -45,6 +45,10 @@ public class Token {
         this.slot = slot;
     }
 
+    public int getTokenId() {
+        return tokenId;
+    }
+
     public void displayTokenDetails() {
     	System.out.println("Vehicle Details:"+ vehicle.getVehicleDetails());
     	System.out.println("Entry Time: " + entryTime);
